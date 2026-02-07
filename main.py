@@ -1,7 +1,8 @@
+import json, os, globals, sys
+from colors import *
+from classes.db import DB
 from globals import *
 from game import game
-from classes.db import DB
-import json, os
 
 # # # Настройки
 clock = py.time.Clock()
@@ -46,6 +47,9 @@ def save_session(user_id, username):
         }
         with open(SESSION_FILE, 'w', encoding='utf-8') as f:
             json.dump(session_data, f, indent=4)
+        # Обновляем глобальные переменные
+        globals.current_user_id = user_id
+        globals.current_username = username
     except Exception as e:
         print(f"Ошибка сохранения сессии: {e}")
 
@@ -130,9 +134,8 @@ def screen_registration():
                         user_id = db.add_user(username)
 
                         if user_id:
-                            global current_user_id, current_username
-                            current_user_id = user_id
-                            current_username = username
+                            globals.current_user_id = user_id
+                            globals.current_username = username
 
                             # Сохраняем сессию
                             save_session(user_id, username)
@@ -203,10 +206,8 @@ while True:
             else:
                 if specific_condition == condition[0]:
                     if has_session:
-                        # Если есть сохраненная сессия, сразу в игру
                         specific_condition = condition[2]
                     else:
-                        # Иначе в регистрацию
                         specific_condition = condition[1]
 
     if specific_condition == condition[0]:

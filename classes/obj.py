@@ -1,5 +1,5 @@
-import random
-from globals import *
+import random, pygame as py
+from colors import *
 
 class Order:
     """ Класс заказов """
