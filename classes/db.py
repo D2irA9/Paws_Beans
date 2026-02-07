@@ -123,3 +123,4 @@ class DB:
 
 
 db = DB()
+db.connect()

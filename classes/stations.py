@@ -1,10 +1,12 @@
-from globals import *
 from classes.node import CircleButton, Button
 from abc import ABC, abstractmethod
 from classes.tiled import Map
 from classes.character import Character
 from classes.obj import order
-import random, time
+from classes.db import db
+from colors import *
+import random, globals, sys
+from globals import *
 
 class Station(ABC):
     """ Класс станции """
@@ -47,49 +49,73 @@ class OrderStation(Station):
         # Персонажи
         self.player = Character(3, (530, 60), 'assets/sprites/characters/Adam_16x16.png', [(530, 60)])
 
-        # Список доступных NPC
-        self.npc_sprites = [
-            'assets/sprites/characters/Alex_16x16.png',
-            'assets/sprites/characters/Amelia_16x16.png',
-            'assets/sprites/characters/Bob_16x16.png'
+        # Список доступных nps
+        self.nps_data = [
+            {
+                'sprite': 'assets/sprites/characters/Alex_16x16.png',
+                'db_name': 'Alex',
+                'display_name': 'Alex'
+            },
+            {
+                'sprite': 'assets/sprites/characters/Amelia_16x16.png',
+                'db_name': 'Amelia',
+                'display_name': 'Amelia'
+            },
+            {
+                'sprite': 'assets/sprites/characters/Bob_16x16.png',
+                'db_name': 'Bob',
+                'display_name': 'Bob'
+            }
         ]
 
-        # Создаем NPC
+        # NPS
         self.nps = None
-        self.spawn_npc()
+        self.current_nps_info = None
+        self.spawn_nps()
 
         self.completed_drink = None
         self.draw_drink = True
         self.current_order = order.current_order
         self.drink_rect = py.Rect(0, 0, 0, 0)
 
-        self.npc_sit_timer = None
-        self.npc_return_path = [(420, 140), (530, 140), (240, 140), (240, 0)]
-        self.npc_is_leaving = False
+        self.nps_sit_timer = None
+        self.nps_return_path = [(420, 140), (530, 140), (240, 140), (240, 0)]
+        self.nps_is_leaving = False
 
-    def spawn_npc(self):
-        """ Создать нового случайного NPC """
-        random_npc_sprite = random.choice(self.npc_sprites)
-        self.nps = Character(3, (240, 0), random_npc_sprite, [(240, 140), (530, 140), (530, 120)])
-        print(f"Появился новый NPC: {random_npc_sprite.split('/')[-1]}")
-        self.npc_is_leaving = False
-        self.npc_sit_timer = None
+    def spawn_nps(self):
+        """ Случайного nps """
+        self.current_nps_info = random.choice(self.nps_data)
+
+        # Создаем персонажа
+        self.nps = Character(
+            3,
+            (240, 0),
+            self.current_nps_info['sprite'],
+            [(240, 140), (530, 140), (530, 120)]
+        )
+
+        print("=" * 50)
+        print(f"🎮 Появился новый клиент:") # Отладочный кож
+        print(f"   Имя в игре: {self.current_nps_info['display_name']}") # Отладочный код
+        print(f"   Имя в БД: {self.current_nps_info['db_name']}") # Отладочный код
+        print(f"   Спрайт: {self.current_nps_info['sprite']}")
+        print("=" * 50)
+
+        self.nps_is_leaving = False
+        self.nps_sit_timer = None
 
     def add_completed_drink(self, drink_data):
-        """ Добавление готового напитка для отображения и сравнения с заказом """
+        """ Добавление готового напитка """
         self.completed_drink = drink_data.copy()
         print(f"Получен напиток:")
         print(f"    Размер: {drink_data.get('size')}")
         print(f"    Заполнение: {drink_data.get('filled_percentage')}%")
 
-        # Сравниваем с текущим заказом
-        self.compare_with_order(drink_data)
-
     def compare_with_order(self, drink_data):
         """ Сравнить приготовленный напиток с текущим заказом """
         if not self.current_order:
             print("Нет активного заказа для сравнения")
-            return
+            return 0, None
         # 1. Сравнение размера стакана
         order_size = self.current_order['cup']
         drink_size = drink_data.get('size', 'M')
@@ -150,19 +176,75 @@ class OrderStation(Station):
         match_percentage = (total_matches / total_checks) * 100 if total_checks > 0 else 0
 
         print("=" * 50)
-        print(f"ИТОГ: {total_matches}/{total_checks} ({match_percentage:.0f}%)")
+        print(f"📊 РЕЗУЛЬТАТ: {total_matches}/{total_checks} ({match_percentage:.0f}%)")
 
+        # Оценка результата
         if match_percentage >= 80:
-            print("✓ ОТЛИЧНО! Напиток соответствует заказу!")
+            print("✅ ОТЛИЧНО! Напиток идеален!")
+            result_score = 3
         elif match_percentage >= 60:
-            print("✓ ХОРОШО! Напиток в целом соответствует заказу")
+            print("👍 ХОРОШО! Напиток соответствует заказу")
+            result_score = 2
         elif match_percentage >= 40:
             print("⚠ НЕПЛОХО! Но есть расхождения")
+            result_score = 1
         else:
-            print("✗ ПОЛУЧИЛОСЬ НЕ ТО! Нужно переделать")
-
+            print("❌ НУЖНО ПЕРЕДЕЛАТЬ!")
+            result_score = 0
         print("=" * 50)
-        return match_percentage >= 60
+
+        # Возвращаем данные для сохранения
+        return match_percentage >= 60, result_score, match_percentage, total_matches, total_checks
+
+    def save_order_result(self, drink_data, result_score, match_percentage, total_matches, total_checks):
+        """ Сохранить результат заказа в базу данных """
+        if not db:
+            print("⚠ База данных не подключена")
+            return False
+
+        if not self.current_nps_info:
+            print("⚠ Информация о nps отсутствует")
+            return False
+
+        try:
+            if not globals.current_user_id:
+                print("⚠ Пользователь не авторизован")
+                return False
+
+            # Подготавливаем данные заказа для сохранения
+            order_data = {
+                "original_order": self.current_order.copy(),
+                "completed_drink": {
+                    "size": drink_data.get("size", "M"),
+                    "filled_percentage": drink_data.get("filled_percentage", 0),
+                    "milk_portions": drink_data.get("milk_portions", 0),
+                    "espresso_portions": drink_data.get("espresso_portions", 0),
+                    "total_portions": drink_data.get("total_portions", 0),
+                    "has_syrup": drink_data.get("has_syrup", False)
+                },
+                "match_details": {
+                    "percentage": match_percentage,
+                    "total_checks": total_checks,
+                    "matched_checks": total_matches
+                },
+                "result_score": result_score,
+            }
+
+            # Сохраняем в базу
+            stat_id = db.add_statistics(
+                user_id=globals.current_user_id,
+                nps_name=self.current_nps_info['db_name'],
+                order_data=order_data,
+                result=result_score
+            )
+
+            return stat_id is not None
+
+        except Exception as e:
+            print(f"❌ Ошибка сохранения заказа: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
 
     def draw_completed_drink(self, screen):
         """ Отрисовка готового напитка в левом нижнем углу """
@@ -237,36 +319,36 @@ class OrderStation(Station):
             portions_surface = info_font.render(portions_text, True, (255, 200, 200))
             screen.blit(portions_surface, (drink_x, stem_y + stem_height + 25))
 
-    def update_npc_state(self):
-        """ Обновление состояния NPC """
+    def update_nps_state(self):
+        """ Обновление состояния nps """
         if self.nps:
-            # Проверяем, если NPC сидит более 3 секунд
+            # Проверяем, если nps сидит более 3 секунд
             if (self.nps.current_animation == 'sit_left' and
                     not self.nps.is_moving and
-                    not self.npc_is_leaving):
+                    not self.nps_is_leaving):
 
-                if self.npc_sit_timer is None:
+                if self.nps_sit_timer is None:
                     # Запускаем таймер
-                    self.npc_sit_timer = py.time.get_ticks()
+                    self.nps_sit_timer = py.time.get_ticks()
                 else:
                     # Проверяем прошло ли 3 секунды
-                    elapsed_time = py.time.get_ticks() - self.npc_sit_timer
+                    elapsed_time = py.time.get_ticks() - self.nps_sit_timer
                     if elapsed_time >= 3000:  # 3000 мс = 3 секунды
-                        # NPC уходит
+                        # nps уходит
                         self.nps.is_moving = True
-                        self.nps.set_path(self.npc_return_path)
-                        self.npc_is_leaving = True
-                        self.npc_sit_timer = None
-                        print("NPC уходит...")
+                        self.nps.set_path(self.nps_return_path)
+                        self.nps_is_leaving = True
+                        self.nps_sit_timer = None
+                        print("nps уходит...")
 
-            # Проверяем, если NPC вернулся на стартовую позицию
-            elif (self.npc_is_leaving and
+            # Проверяем, если nps вернулся на стартовую позицию
+            elif (self.nps_is_leaving and
                   not self.nps.is_moving and
                   self.nps.pos == [240, 0]):
 
-                print("NPC ушел. Появляется новый...")
-                # Создаем нового NPC
-                self.spawn_npc()
+                print("nps ушел. Появляется новый...")
+                # Создаем нового nps
+                self.spawn_nps()
 
     def draw(self, screen):
         """ Отрисовка станции заказов """
@@ -278,12 +360,12 @@ class OrderStation(Station):
         self.player.update()
         self.player.draw(screen)
 
-        # Обновляем NPC
+        # Обновляем nps
         self.nps.update()
         self.nps.draw(screen)
 
-        # Обновляем состояние NPC
-        self.update_npc_state()
+        # Обновляем состояние nps
+        self.update_nps_state()
 
         if self.draw_drink:
             self.draw_completed_drink(screen)
@@ -292,7 +374,7 @@ class OrderStation(Station):
         """ Обработка событий на станции """
         for event in events:
             if event.type == py.MOUSEBUTTONDOWN and event.button == 1:
-                # Проверка клика на NPC
+                # Проверка клика на nps
                 if self.nps and self.nps.is_clicked(event.pos):
                     order.order_visible = True
 
@@ -300,24 +382,42 @@ class OrderStation(Station):
                 elif (self.completed_drink is not None and hasattr(self, 'drink_rect') and
                       self.drink_rect is not None and self.drink_rect.collidepoint(event.pos)):
 
+                    print("=" * 50)
+                    print(f"🍹 ПРОВЕРКА ЗАКАЗА ОТ {self.current_nps_info['display_name']}")
+                    print("=" * 50)
+
                     # Проверяем соответствие заказа
-                    order_success = self.compare_with_order(self.completed_drink)
+                    order_success, result_score, match_percentage, total_matches, total_checks = self.compare_with_order(self.completed_drink)
 
                     if order_success:
-                        print("Заказ выполнен успешно!")
+                        print("🎉 ЗАКАЗ ВЫПОЛНЕН УСПЕШНО!")
 
-                        # Задаем путь для NPC к стулу
+                        # Сохраняем в базу данных
+                        if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
+                            print("💾 Результат сохранен в базу данных")
+                        else:
+                            print("⚠ Результат НЕ сохранен в базу")
+
+                        # nps идет пить напиток
                         self.nps.set_path([(530, 120), (530, 140), (420, 140), (420, 220)])
 
                         # Скрываем заказ и напиток
-                        order.order_visible = True
+                        order.order_visible = False
                         self.draw_drink = True
                         self.completed_drink = None
 
+                        # Генерируем новый заказ
                         order.generate_new_order()
+                        print("🆕 Сгенерирован новый заказ")
 
                     else:
-                        print("Заказ не выполнен! Попробуйте еще раз.")
+                        print("😞 ЗАКАЗ НЕ ВЫПОЛНЕН! Попробуйте еще раз.")
+
+                        # Сохраняем в базу данных
+                        if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
+                            print("💾 Результат сохранен в базу данных")
+                        else:
+                            print("⚠ Результат НЕ сохранен в базу")
 
 class BrewStation(Station):
     """ Станция приготовления кофе """

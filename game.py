@@ -1,6 +1,6 @@
 from globals import *
 from classes.stations import StationManager
-
+import sys
 # Станции
 station_manager = StationManager()
 
