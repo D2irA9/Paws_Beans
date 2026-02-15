@@ -19,8 +19,6 @@ username = None
 
 SESSION_FILE = "user_session.json"
 
-current_user_id, current_username = None, None
-
 def check_session():
     """ Проверка, есть ли сохраненная сессия """
     try:
