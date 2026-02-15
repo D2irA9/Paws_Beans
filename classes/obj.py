@@ -1,52 +1,18 @@
-import random, pygame as py
+import random
+import pygame as py
 from colors import *
 
 class TicketsOrder:
     """ Класс заказов """
     def __init__(self):
-        self.milk = ['SKIM_MILK', 'STRAWBERRY_MILK']
-        self.milk_temperatures = ['HOT', 'COLD']
-        self.espresso = ['CITY_ROAST', 'DECAF_ROAST']
-        self.cup_capacity = {'S': 6, 'M': 5, 'L': 4}
-        self.syrups = ['CHOCOLATE', 'RED_VELVET', 'SALTED_CARAMEL', 'SUGARPLUM']
-
-        # Цвета для сиропов
-        self.syrup_colors = {
-            'CHOCOLATE': CHOCOLATE,
-            'RED_VELVET': RED_VELVET,
-            'SALTED_CARAMEL': SALTED_CARAMEL,
-            'SUGARPLUM': SUGARPLUM
-        }
-
-        # Цвета для молока
-        self.milk_colors = {
-            'SKIM_MILK': SKIM_MILK,
-            'STRAWBERRY_MILK': STRAWBERRY_MILK
-        }
-
-        self.temperature_symbols = {
-            'HOT': 'Г',
-            'COLD': 'Х'
-        }
-
-        # Цвета для эспрессо
-        self.espresso_colors = {
-            'CITY_ROAST': CITY_ROAST,
-            'DECAF_ROAST': DECAF_ROAST
-        }
-
         self.current_order = self.generate_random_order()
         self.show_order = False
         self.order_visible = False
-        self.milk = ['SKIM_MILK', 'STRAWBERRY_MILK']
-        self.espresso = ['CITY_ROAST', 'DECAF_ROAST']
-        self.cup_capacity = {'S': 6, 'M': 5, 'L': 4}
-        self.syrups = ['CHOCOLATE', 'RED_VELVET', 'SALTED_CARAMEL', 'SUGARPLUM']
 
     def generate_random_order(self):
-        """Генерирует случайный заказ с гибким распределением порций"""
-        cup = random.choice(['S', 'M', 'L'])
-        capacity = self.cup_capacity[cup]
+        """ Генерирует случайный заказ """
+        cup = random.choice(list(CUP_CAPACITY.keys()))
+        capacity = CUP_CAPACITY[cup]
 
         max_espresso = min(3, capacity)
         esp_qty = random.randint(1, max_espresso)
@@ -64,7 +30,7 @@ class TicketsOrder:
             esp_qty = 1
             milk_qty = capacity - esp_qty
 
-        milk_temp = random.choice(self.milk_temperatures)
+        milk_temp = random.choice(MILK_TEMPERATURES)
 
         print(f"Сгенерирован заказ: размер {cup}, емкость {capacity}")
         print(f"  Эспрессо: {esp_qty} порций (допустимо 1-3)")
@@ -75,15 +41,15 @@ class TicketsOrder:
             'cup': cup,
             'cup_capacity': capacity,
             'espresso': {
-                'type': random.choice(self.espresso),
+                'type': random.choice(ESPRESSO_TYPES),
                 'portions': esp_qty
             },
             'milk': {
-                'type': random.choice(self.milk),
+                'type': random.choice(MILK_TYPES),
                 'portions': milk_qty,
                 'temperature': milk_temp
             },
-            'syrup': random.choice(self.syrups)
+            'syrup': random.choice(SYRUPS)
         }
 
     def draw_order(self, screen):
@@ -118,7 +84,7 @@ class TicketsOrder:
 
     def _draw_syrup_section(self, screen, x, y, width):
         """ Отрисовка секции сиропа """
-        syrup_color = self.syrup_colors.get(self.current_order['syrup'], (200, 200, 200))
+        syrup_color = SYRUP_COLORS.get(self.current_order['syrup'], (200, 200, 200))
         py.draw.rect(screen, syrup_color, (x + 2, y + 2, width - 4, 36))
 
         font = py.font.Font(None, 28)
@@ -132,13 +98,13 @@ class TicketsOrder:
         espresso_width = width - milk_width
 
         # Молоко
-        milk_color = self.milk_colors.get(self.current_order['milk']['type'], (255, 255, 255))
+        milk_color = MILK_COLORS.get(self.current_order['milk']['type'], (255, 255, 255))
         py.draw.rect(screen, milk_color, (x + 2, y + 2, milk_width - 4, height - 4))
         py.draw.rect(screen, CONTOUR, (x, y, milk_width, height), 1)
 
         # Эспрессо
         espresso_x = x + milk_width
-        espresso_color = self.espresso_colors.get(self.current_order['espresso']['type'], (101, 67, 33))
+        espresso_color = ESPRESSO_COLORS.get(self.current_order['espresso']['type'], (101, 67, 33))
         py.draw.rect(screen, espresso_color, (espresso_x + 2, y + 2, espresso_width - 4, height - 4))
         py.draw.rect(screen, CONTOUR, (espresso_x, y, espresso_width, height), 1)
 
@@ -153,11 +119,8 @@ class TicketsOrder:
         screen.blit(milk_qty_text, (x + 10, y + 40))
 
         # Температура молока
-        temp_symbol = self.temperature_symbols.get(self.current_order['milk']['temperature'], '?')
-        temp_text = milk_font.render(f"{temp_symbol} {self.current_order['milk']['temperature']}",  True, BLACK)
-
-        screen.blit(milk_type_text, (x + 10, y + 10))
-        screen.blit(milk_qty_text, (x + 10, y + 40))
+        temp_symbol = TEMPERATURE_SYMBOLS.get(self.current_order['milk']['temperature'], '?')
+        temp_text = milk_font.render(f"{temp_symbol} {self.current_order['milk']['temperature']}", True, BLACK)
         screen.blit(temp_text, (x + 10, y + 70))
 
         # Текст для эспрессо
@@ -204,7 +167,7 @@ class TicketsOrder:
 
     def draw(self, screen):
         """ Отрисовка заказа """
-        if self.show_order  and self.order_visible:
+        if self.show_order and self.order_visible:
             self.draw_order(screen)
         else:
             self._draw_click_indicator(screen)
