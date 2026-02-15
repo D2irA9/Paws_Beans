@@ -21,3 +21,34 @@ CREATE TABLE `ingredients` (
 	PRIMARY KEY (`id`) USING BTREE
 )
 ```
+{
+    "original_order": {
+        "cup": "L",
+        "milk": {
+            "type": "SKIM_MILK",
+            "portions": 2,
+            "temperature": "COLD"
+        },
+        "syrup": "SUGARPLUM",
+        "espresso": {
+            "type": "CITY_ROAST",
+            "portions": 2
+        },
+        "cup_capacity": 4
+    },
+    "completed_drink": {
+        "cup": "L",
+        "milk": {
+            "type": "SKIM_MILK",
+             "portions": 2,
+              "temperature": "cold"
+        },
+        "syrup": "Сахарный сироп",
+        "espresso": {
+            "type": "CITY_ROAST",
+             "quality": "отличное",
+              "portions": 2
+        }
+    },
+    "percentage_matches": 40.0
+}

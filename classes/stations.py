@@ -213,21 +213,14 @@ class OrderStation(Station):
 
             # Подготавливаем данные заказа для сохранения
             order_data = {
+                "percentage_matches": match_percentage,
                 "original_order": self.current_order.copy(),
                 "completed_drink": {
-                    "size": drink_data.get("size", "M"),
-                    "filled_percentage": drink_data.get("filled_percentage", 0),
-                    "milk_portions": drink_data.get("milk_portions", 0),
-                    "espresso_portions": drink_data.get("espresso_portions", 0),
-                    "total_portions": drink_data.get("total_portions", 0),
-                    "has_syrup": drink_data.get("has_syrup", False)
-                },
-                "match_details": {
-                    "percentage": match_percentage,
-                    "total_checks": total_checks,
-                    "matched_checks": total_matches
-                },
-                "result_score": result_score,
+                    "cup": drink_data.get("size"),
+                    "milk": drink_data.get("milk"),
+                    "espresso": drink_data.get("espresso"),
+                    "syrup": drink_data.get("syrup")
+                }
             }
 
             # Сохраняем в базу
@@ -1456,7 +1449,12 @@ class BuildStation(Station):
             "milk_portions": 0,
             "espresso_portions": 0,
             "total_portions": 0,
-            "max_portions": 0
+            "max_portions": 0,
+            "milk_type": None,
+            "milk_temp": None,
+            "espresso_type": None,
+            "espresso_quality": None,
+            "syrup_name": None
         }
 
         # Горизонтальная полоса с элементами над стаканом
@@ -1519,45 +1517,46 @@ class BuildStation(Station):
         self.complete_button.text = "ГОТОВО"
 
     def complete_drink(self):
-        """ Завершить создание напитка и передать в OrderStation """
         if not self.order_station:
             print("ОШИБКА: OrderStation не подключена к BuildStation!")
             return
 
-        # Собираем данные о готовом напитке
         drink_data = {
             "size": self.selected_size,
             "filled_percentage": self.final_glass["filled_percentage"],
-            "base_color": self.final_glass["base_color"],
-            "syrup_color": self.final_glass["syrup_color"],
-            "has_syrup": self.final_glass["has_syrup"],
-            "milk_portions": self.final_glass["milk_portions"],
-            "espresso_portions": self.final_glass["espresso_portions"],
+            "milk": {
+                "type": self.final_glass["milk_type"],
+                "portions": self.final_glass["milk_portions"],
+                "temperature": self.final_glass["milk_temp"]
+            } if self.final_glass["milk_portions"] > 0 else None,
+            "espresso": {
+                "type": self.final_glass["espresso_type"],
+                "portions": self.final_glass["espresso_portions"],
+                "quality": self.final_glass["espresso_quality"]
+            } if self.final_glass["espresso_portions"] > 0 else None,
+            "syrup": self.final_glass["syrup_name"],
             "total_portions": self.final_glass["total_portions"]
         }
 
-        # Передаем напиток в OrderStation
         self.order_station.add_completed_drink(drink_data)
-
-        # Сбрасываем станцию сборки
         self.reset_all()
-
         print("=" * 50)
         print("Напиток завершен и передан в OrderStation!")
         print(f"Размер: {drink_data['size']}")
         print(f"Заполнение: {drink_data['filled_percentage']}%")
-        print(f"Молоко: {drink_data['milk_portions']} порций")
-        print(f"Эспрессо: {drink_data['espresso_portions']} порций")
+        print(f"Молоко: {drink_data['milk']}")
+        print(f"Эспрессо: {drink_data['espresso']}")
+        print(f"Сироп: {drink_data['syrup']}")
         print("=" * 50)
 
     def init_top_bar_items(self):
         """ Инициализация горизонтальной полосы над стаканом """
         # Сиропы
         syrups = [
-            {"type": "syrup", "name": "Шоколадный", "color": CHOCOLATE},
-            {"type": "syrup", "name": "Красный бархат", "color": RED_VELVET},
-            {"type": "syrup", "name": "Солёная карамель", "color": SALTED_CARAMEL},
-            {"type": "syrup", "name": "Сахарный сироп", "color": SUGARPLUM}
+            {"type": "syrup", "name": "CHOCOLATE", "color": CHOCOLATE},
+            {"type": "syrup", "name": "RED_VELVET", "color": RED_VELVET},
+            {"type": "syrup", "name": "SALTED_CARAMEL", "color": SALTED_CARAMEL},
+            {"type": "syrup", "name": "SUGARPLUM", "color": SUGARPLUM}
         ]
 
         # Промежуток
@@ -1622,7 +1621,9 @@ class BuildStation(Station):
                 "portions": portions,
                 "drink_data": drink.copy(),
                 "pouring": False,
-                "pour_progress": 0
+                "pour_progress": 0,
+                "milk_type": milk_type,
+                "milk_temp": milk_temp
             }
         elif drink_type == "espresso":
             total_percentage = (100 / 6) * portions
@@ -1634,7 +1635,9 @@ class BuildStation(Station):
                 "portions": portions,
                 "drink_data": drink.copy(),
                 "pouring": False,
-                "pour_progress": 0
+                "pour_progress": 0,
+                "espresso_type": espresso_type,
+                "espresso_quality": espresso_quality
             }
 
         # Добавляем после промежутка, если он есть
@@ -1973,9 +1976,9 @@ class BuildStation(Station):
             del item["pour_start_time"]
 
         if item["type"] == "syrup":
-            # Сироп только меняет цвет, не заполняет
             self.final_glass["syrup_color"] = item["color"]
             self.final_glass["has_syrup"] = True
+            self.final_glass["syrup_name"] = item["name"]
             print(f"Добавлен сироп: {item['name']}")
             print(f"Цвет стакана изменен")
 
@@ -1988,8 +1991,12 @@ class BuildStation(Station):
                 # Обновляем счетчики порций
                 if item["type"] == "milk":
                     self.final_glass["milk_portions"] += item.get("portions", 1)
-                else:  # espresso
+                    self.final_glass["milk_type"] = item.get("milk_type")
+                    self.final_glass["milk_temp"] = item.get("milk_temp")
+                else:
                     self.final_glass["espresso_portions"] += item.get("portions", 1)
+                    self.final_glass["espresso_type"] = item.get("espresso_type")
+                    self.final_glass["espresso_quality"] = item.get("espresso_quality")
 
                 self.final_glass["total_portions"] += item.get("portions", 1)
 
@@ -2118,6 +2125,11 @@ class BuildStation(Station):
         self.final_glass["espresso_portions"] = 0
         self.final_glass["total_portions"] = 0
         self.final_glass["max_portions"] = 0
+        self.final_glass["milk_type"] = None
+        self.final_glass["milk_temp"] = None
+        self.final_glass["espresso_type"] = None
+        self.final_glass["espresso_quality"] = None
+        self.final_glass["syrup_name"] = None
 
         # Останавливаем все наливания в полосе
         for item in self.top_bar_items:

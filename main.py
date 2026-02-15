@@ -30,9 +30,8 @@ def check_session():
                 if data:
                     session = json.loads(data)
                     if 'user_id' in session and 'username' in session:
-                        global current_user_id, current_username
-                        current_user_id = session['user_id']
-                        current_username = session['username']
+                        globals.current_user_id = session['user_id']
+                        globals.current_username = session['username']
                         return True
     except Exception as e:
         print(f"Ошибка загрузки сессии: {e}")
