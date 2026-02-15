@@ -1,7 +1,7 @@
 import random, pygame as py
 from colors import *
 
-class Order:
+class TicketsOrder:
     """ Класс заказов """
     def __init__(self):
         self.milk = ['SKIM_MILK', 'STRAWBERRY_MILK']
@@ -210,4 +210,4 @@ class Order:
             self._draw_click_indicator(screen)
 
 
-order = Order()
+t_order = TicketsOrder()
