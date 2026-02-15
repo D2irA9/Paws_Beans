@@ -1,10 +1,11 @@
-import pygame as py, random
+import pygame as py, globals,random
 from colors import *
 from .base import Station
 from ..db import db
 from ..tiled import Map
 from ..character import Character
 from ..obj import t_order
+from globals import *
 
 class OrderStation(Station):
     """ Станция заказов """
