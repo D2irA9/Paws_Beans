@@ -12,5 +12,4 @@ def game(events):
             py.quit()
             sys.exit()
     station_manager.handle_events(events)
-
     station_manager.draw(screen)
