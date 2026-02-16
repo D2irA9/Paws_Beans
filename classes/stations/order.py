@@ -170,7 +170,6 @@ class OrderStation(Station):
         return match_percentage >= 60, result_score, match_percentage, total_matches, total_checks
 
     def save_order_result(self, drink_data, result_score, match_percentage, total_matches, total_checks):
-        """ Сохранить результат заказа в базу данных """
         if not db:
             print("База данных не подключена")
             return False
@@ -184,19 +183,26 @@ class OrderStation(Station):
                 print("Пользователь не авторизован")
                 return False
 
-            # Подготавливаем данные заказа для сохранения
+            completed_drink = {
+                "cup": drink_data.get("size"),
+                "milk": {
+                    "type": drink_data.get("milk_type"),
+                    "portions": drink_data.get("milk_portions"),
+                    "temperature": drink_data.get("milk_temp")
+                } if drink_data.get("milk_portions", 0) > 0 else None,
+                "espresso": {
+                    "type": drink_data.get("espresso_type"),
+                    "portions": drink_data.get("espresso_portions"),
+                } if drink_data.get("espresso_portions", 0) > 0 else None,
+                "syrup": drink_data.get("syrup")
+            }
+
             order_data = {
                 "percentage_matches": match_percentage,
                 "original_order": self.current_order.copy(),
-                "completed_drink": {
-                    "cup": drink_data.get("size"),
-                    "milk": drink_data.get("milk"),
-                    "espresso": drink_data.get("espresso"),
-                    "syrup": drink_data.get("syrup")
-                }
+                "completed_drink": completed_drink
             }
 
-            # Сохраняем в базу
             stat_id = db.add_statistics(
                 user_id=globals.current_user_id,
                 nps_name=self.current_nps_info['db_name'],
