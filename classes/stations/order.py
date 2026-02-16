@@ -50,6 +50,19 @@ class OrderStation(Station):
         self.nps_return_path = [(420, 140), (530, 140), (240, 140), (240, 0)]
         self.nps_is_leaving = False
 
+    def _check_nps_arrival(self):
+        """Проверяет, достиг ли NPC конечной точки и сажает его."""
+        if not self.nps or self.nps.is_moving:
+            return
+
+        # Если NPC должен сесть после прибытия (например, после пути для питья)
+        if self.nps.pos == (420, 220) and self.nps.current_animation != 'sit_left':
+            self.nps.sit_down('sit_left')
+            # После того как сел, запускаем таймер ухода (как в update_nps_state)
+            self.nps_sit_timer = py.time.get_ticks()
+            self.nps_is_leaving = False
+            print("NPC сел пить напиток")
+
     def spawn_nps(self):
         """ Случайного nps """
         self.current_nps_info = random.choice(self.nps_data)
@@ -273,35 +286,37 @@ class OrderStation(Station):
             screen.blit(portions_surface, (drink_x, stem_y + stem_height + 25))
 
     def update_nps_state(self):
-        """ Обновление состояния nps """
-        if self.nps:
-            # Проверяем, если nps сидит более 3 секунд
-            if (self.nps.current_animation == 'sit_left' and
-                    not self.nps.is_moving and
-                    not self.nps_is_leaving):
+        """Обновление состояния NPC (движение, таймеры)."""
+        if not self.nps:
+            return
 
-                if self.nps_sit_timer is None:
-                    # Запускаем таймер
-                    self.nps_sit_timer = py.time.get_ticks()
-                else:
-                    # Проверяем прошло ли 3 секунды
-                    elapsed_time = py.time.get_ticks() - self.nps_sit_timer
-                    if elapsed_time >= 3000:
-                        # nps уходит
-                        self.nps.is_moving = True
-                        self.nps.set_path(self.nps_return_path)
-                        self.nps_is_leaving = True
-                        self.nps_sit_timer = None
-                        print("nps уходит...")
+        # Проверка прибытия в точку для сидения
+        self._check_nps_arrival()
 
-            # Проверяем, если nps вернулся на стартовую позицию
-            elif (self.nps_is_leaving and
-                  not self.nps.is_moving and
-                  self.nps.pos == [240, 0]):
+        # Логика ухода после 3 секунд сидения
+        if (self.nps.current_animation == 'sit_left' and
+                not self.nps.is_moving and
+                not self.nps_is_leaving):
 
-                print("nps ушел. Появляется новый...")
-                # Создаем нового nps
-                self.spawn_nps()
+            if self.nps_sit_timer is None:
+                self.nps_sit_timer = py.time.get_ticks()
+            else:
+                elapsed = py.time.get_ticks() - self.nps_sit_timer
+                if elapsed >= 3000:
+                    # NPC уходит
+                    self.nps.is_moving = True
+                    self.nps.set_path(self.nps_return_path)
+                    self.nps_is_leaving = True
+                    self.nps_sit_timer = None
+                    print("NPC уходит...")
+
+        # Проверка, вернулся ли на стартовую позицию для спавна нового
+        elif (self.nps_is_leaving and
+              not self.nps.is_moving and
+              self.nps.pos == (240, 0)):
+
+            print("NPC ушёл. Появляется новый...")
+            self.spawn_nps()
 
     def draw(self, screen):
         """ Отрисовка станции заказов """
@@ -353,8 +368,8 @@ class OrderStation(Station):
 
                         # nps идет пить напиток
                         self.nps.set_path([(530, 120), (530, 140), (420, 140), (420, 220)])
-
-                        # Скрываем заказ и напиток
+                        self.nps_is_leaving = False
+                        self.nps_sit_timer = None
                         t_order.order_visible = False
                         self.draw_drink = True
                         self.completed_drink = None
