@@ -41,11 +41,6 @@ class StationManager:
         brew_station.build_station = build_station
         # Передаем ссылку на build_station в order_station
         build_station.order_station = order_station
-        print("=" * 50)
-        print("Станции успешно связаны:")
-        print(f"  BrewStation -> BuildStation: {'✓' if brew_station.build_station == build_station else '✗'}")
-        print(f"  BuildStation -> OrderStation: {'✓' if build_station.order_station == order_station else '✗'}")
-        print("=" * 50)
 
     def update_navigation(self):
         """ Обновление видимости и цветов кнопок навигации """

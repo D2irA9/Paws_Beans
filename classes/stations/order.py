@@ -61,14 +61,6 @@ class OrderStation(Station):
             self.current_nps_info['sprite'],
             [(240, 140), (530, 140), (530, 120)]
         )
-
-        print("=" * 50)
-        print(f"🎮 Появился новый клиент:") # Отладочный кож
-        print(f"   Имя в игре: {self.current_nps_info['display_name']}") # Отладочный код
-        print(f"   Имя в БД: {self.current_nps_info['db_name']}") # Отладочный код
-        print(f"   Спрайт: {self.current_nps_info['sprite']}")
-        print("=" * 50)
-
         self.nps_is_leaving = False
         self.nps_sit_timer = None
 
@@ -144,20 +136,20 @@ class OrderStation(Station):
         match_percentage = (total_matches / total_checks) * 100 if total_checks > 0 else 0
 
         print("=" * 50)
-        print(f"📊 РЕЗУЛЬТАТ: {total_matches}/{total_checks} ({match_percentage:.0f}%)")
+        print(f"РЕЗУЛЬТАТ: {total_matches}/{total_checks} ({match_percentage:.0f}%)")
 
         # Оценка результата
         if match_percentage >= 80:
-            print("✅ ОТЛИЧНО! Напиток идеален!")
+            print("ОТЛИЧНО! Напиток идеален!")
             result_score = 3
         elif match_percentage >= 60:
-            print("👍 ХОРОШО! Напиток соответствует заказу")
+            print("ХОРОШО! Напиток соответствует заказу")
             result_score = 2
         elif match_percentage >= 40:
-            print("⚠ НЕПЛОХО! Но есть расхождения")
+            print("НЕПЛОХО! Но есть расхождения")
             result_score = 1
         else:
-            print("❌ НУЖНО ПЕРЕДЕЛАТЬ!")
+            print("НУЖНО ПЕРЕДЕЛАТЬ!")
             result_score = 0
         print("=" * 50)
 
@@ -167,16 +159,16 @@ class OrderStation(Station):
     def save_order_result(self, drink_data, result_score, match_percentage, total_matches, total_checks):
         """ Сохранить результат заказа в базу данных """
         if not db:
-            print("⚠ База данных не подключена")
+            print("База данных не подключена")
             return False
 
         if not self.current_nps_info:
-            print("⚠ Информация о nps отсутствует")
+            print("Информация о nps отсутствует")
             return False
 
         try:
             if not globals.current_user_id:
-                print("⚠ Пользователь не авторизован")
+                print("Пользователь не авторизован")
                 return False
 
             # Подготавливаем данные заказа для сохранения
@@ -202,7 +194,7 @@ class OrderStation(Station):
             return stat_id is not None
 
         except Exception as e:
-            print(f"❌ Ошибка сохранения заказа: {e}")
+            print(f"Ошибка сохранения заказа: {e}")
             import traceback
             traceback.print_exc()
             return False
@@ -294,7 +286,7 @@ class OrderStation(Station):
                 else:
                     # Проверяем прошло ли 3 секунды
                     elapsed_time = py.time.get_ticks() - self.nps_sit_timer
-                    if elapsed_time >= 3000:  # 3000 мс = 3 секунды
+                    if elapsed_time >= 3000:
                         # nps уходит
                         self.nps.is_moving = True
                         self.nps.set_path(self.nps_return_path)
@@ -344,20 +336,20 @@ class OrderStation(Station):
                       self.drink_rect is not None and self.drink_rect.collidepoint(event.pos)):
 
                     print("=" * 50)
-                    print(f"🍹 ПРОВЕРКА ЗАКАЗА ОТ {self.current_nps_info['display_name']}")
+                    print(f"ПРОВЕРКА ЗАКАЗА ОТ {self.current_nps_info['display_name']}")
                     print("=" * 50)
 
                     # Проверяем соответствие заказа
                     order_success, result_score, match_percentage, total_matches, total_checks = self.compare_with_order(self.completed_drink)
 
                     if order_success:
-                        print("🎉 ЗАКАЗ ВЫПОЛНЕН УСПЕШНО!")
+                        print("ЗАКАЗ ВЫПОЛНЕН УСПЕШНО!")
 
                         # Сохраняем в базу данных
                         if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
-                            print("💾 Результат сохранен в базу данных")
+                            print("Результат сохранен в базу данных")
                         else:
-                            print("⚠ Результат НЕ сохранен в базу")
+                            print("Результат НЕ сохранен в базу")
 
                         # nps идет пить напиток
                         self.nps.set_path([(530, 120), (530, 140), (420, 140), (420, 220)])
@@ -369,13 +361,12 @@ class OrderStation(Station):
 
                         # Генерируем новый заказ
                         t_order.generate_new_order()
-                        print("🆕 Сгенерирован новый заказ")
 
                     else:
-                        print("😞 ЗАКАЗ НЕ ВЫПОЛНЕН! Попробуйте еще раз.")
+                        print("ЗАКАЗ НЕ ВЫПОЛНЕН! Попробуйте еще раз.")
 
                         # Сохраняем в базу данных
                         if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
-                            print("💾 Результат сохранен в базу данных")
+                            print("Результат сохранен в базу данных")
                         else:
-                            print("⚠ Результат НЕ сохранен в базу")
+                            print("Результат НЕ сохранен в базу")

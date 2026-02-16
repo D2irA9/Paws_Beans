@@ -2,6 +2,7 @@ import pygame as py
 from typing import List, Tuple, Optional
 
 class Character(py.sprite.Sprite):
+    """ Класс Персонажей"""
     SPRITE_WIDTH = 16
     SPRITE_HEIGHT = 32
     FRAME_DELAY = 100
@@ -28,7 +29,7 @@ class Character(py.sprite.Sprite):
             self.set_path(path)
 
     def _load_animations(self) -> dict:
-        """Загружает все анимации из спрайт-листа."""
+        """ Загружает все анимации из спрайт-листа. """
         animations = {}
         anim_defs = {
             'idle_down': (32, 288, 6),
@@ -57,6 +58,7 @@ class Character(py.sprite.Sprite):
         return frames
 
     def set_path(self, new_path: List[Tuple[int, int]]):
+        """ Установить новый путь """
         self.path = [py.math.Vector2(p) for p in new_path]
         self.current_path_index = 0
         if self.path:
@@ -72,6 +74,7 @@ class Character(py.sprite.Sprite):
             self._update_movement()
 
     def _update_animation(self):
+        """ Обновление анимации """
         now = py.time.get_ticks()
         if now - self.last_update > self.FRAME_DELAY:
             self.current_frame = (self.current_frame + 1) % len(self.animations[self.current_animation])
@@ -79,6 +82,7 @@ class Character(py.sprite.Sprite):
             self.last_update = now
 
     def _update_movement(self):
+        """ Обновление движений """
         direction = self.target_pos - self.pos
         distance = direction.length()
         if distance < self.speed:
@@ -101,6 +105,7 @@ class Character(py.sprite.Sprite):
                 self.current_animation = self.current_animation.replace('walk', 'idle')
 
     def _update_walking_animation(self, direction: py.math.Vector2):
+        """ Обновляет анимацию ходьбы в зависимости от направления """
         if abs(direction.x) > abs(direction.y):
             if direction.x > 0:
                 self.current_animation = 'walk_right'
@@ -113,6 +118,7 @@ class Character(py.sprite.Sprite):
                 self.current_animation = 'walk_up'
 
     def sit_down(self, sit_animation: str = 'sit_left'):
+        """ Сесть """
         self.is_moving = False
         self.path = []
         self.target_pos = None
@@ -124,7 +130,9 @@ class Character(py.sprite.Sprite):
             print(f"Анимация {sit_animation} не найдена")
 
     def draw(self, screen: py.Surface):
+        """ Отрисовка """
         screen.blit(self.image, self.rect)
 
     def is_clicked(self, pos: Tuple[int, int]) -> bool:
+        """ Возвращает True если кликнули по персонажу """
         return self.rect.collidepoint(pos)

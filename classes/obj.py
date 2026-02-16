@@ -31,26 +31,35 @@ class TicketsOrder:
             milk_qty = capacity - esp_qty
 
         milk_temp = random.choice(MILK_TEMPERATURES)
+        espresso_type = random.choice(ESPRESSO_TYPES)
+        milk_type = random.choice(MILK_TYPES)
+        syrup = random.choice(SYRUPS)
 
-        print(f"Сгенерирован заказ: размер {cup}, емкость {capacity}")
-        print(f"  Эспрессо: {esp_qty} порций (допустимо 1-3)")
-        print(f"  Молоко: {milk_qty} порций (допустимо 1-4)")
-        print(f"  Сумма: {esp_qty + milk_qty} порций")
-
-        return {
+        order = {
             'cup': cup,
             'cup_capacity': capacity,
             'espresso': {
-                'type': random.choice(ESPRESSO_TYPES),
+                'type': espresso_type,
                 'portions': esp_qty
             },
             'milk': {
-                'type': random.choice(MILK_TYPES),
+                'type': milk_type,
                 'portions': milk_qty,
                 'temperature': milk_temp
             },
-            'syrup': random.choice(SYRUPS)
+            'syrup': syrup
         }
+
+        # Улучшенный вывод
+        print("=" * 50)
+        print(f"Сгенерирован заказ: размер {cup}, емкость {capacity}")
+        print(f"  Эспрессо: {esp_qty} порций, тип: {espresso_type}")
+        print(f"  Молоко: {milk_qty} порций, тип: {milk_type}, температура: {milk_temp}")
+        print(f"  Сироп: {syrup}")
+        print(f"  Сумма порций: {esp_qty + milk_qty}")
+        print("=" * 50)
+
+        return order
 
     def draw_order(self, screen):
         """ Отображение тикета заказа """
