@@ -80,13 +80,11 @@ class DB:
             self.connection.commit()
 
             stat_id = self.cursor.lastrowid
-            print(f"✅ Статистика сохранена (ID: {stat_id})")
-            print(f"   Пользователь: {user_id}, NPS: {nps_name} (ID: {nps_id})")
-            print(f"   Результат: {result}")
+            print(f"Пользователь: {user_id}, NPS: {nps_name} (ID: {nps_id})")
+            print(f"Результат: {result}")
             return stat_id
         except Exception as e:
-            print(f"❌ Ошибка сохранения статистики: {e}")
-            self.connection.rollback()
+            print(f"Ошибка сохранения статистики: {e}")
             return None
 
     def get_user_statistics(self, user_id, limit=20):

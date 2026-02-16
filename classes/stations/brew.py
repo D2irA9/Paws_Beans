@@ -267,7 +267,7 @@ class BrewStation(Station):
                 # Цвет молока
                 if cell["selected_milk_type"] == "SKIM_MILK":
                     milk_color = (255, 250, 240)
-                else:  # STRAWBERRY_MILK
+                else:
                     milk_color = (255, 200, 220)
 
                 if cell["selected_milk_temp"] == "hot":
@@ -487,7 +487,6 @@ class BrewStation(Station):
     def finish_pouring(self, cell):
         """ Завершение наливки и переход к взбиванию """
         portions = cell["portions_poured"]
-        print(f"Ячейка {cell['id']}: налито {portions} порций")
 
         # Переход на уровень 4 (взбивание)
         cell["milk_menu_level"] = 4
@@ -502,10 +501,6 @@ class BrewStation(Station):
         cell["is_whisking"] = True
         cell["whisk_start_time"] = py.time.get_ticks()
         cell["whisk_progress"] = 0
-
-        # Определяем время взбивания
-        print(f"Ячейка {cell['id']}: начато взбивание для {portions} порций")
-        print(f"  Идеальная зона: {cell['ideal_zone_start']}-{cell['ideal_zone_end']}%")
 
     def draw_mini_game(self, screen, cell):
         """ Отображение мини-игры """
@@ -631,7 +626,6 @@ class BrewStation(Station):
                     # Уровень 3 (Молоко)
                     if cell["milk_menu_level"] == 3:
                         if cell["pour_button"] and cell["pour_button"].signal(event.pos):
-                            print(f"Ячейка {cell['id']}: начата наливка молока")
                             cell["is_pouring"] = True
                             cell["pour_start_time"] = current_time
                             cell["pour_progress"] = 0
@@ -670,7 +664,6 @@ class BrewStation(Station):
                                     temp_btn.visible = False
                                 if cell["pour_button"]:
                                     cell["pour_button"].visible = True
-                                print(f"Ячейка {cell['id']}: выбрана температура - {btn.value}")
 
                     # Уровень 0 (Молоко) - исправленная часть
                     elif cell["milk_menu_level"] == 0 and cell["espresso_menu_level"] == 0:
@@ -700,8 +693,6 @@ class BrewStation(Station):
                                 btn.visible = False
 
                         elif cell["main_espresso"].signal(event.pos):
-                            print(f"Ячейка {cell['id']}: нажата кнопка 'main_espresso' - открыто меню эспрессо")
-
                             # Сброс состояния эспрессо
                             cell["selected_espresso_type"] = None
                             cell["selected_espresso_portion"] = 1
@@ -725,8 +716,6 @@ class BrewStation(Station):
                     elif cell["espresso_menu_level"] == 1:
                         for btn in cell["espresso_type_buttons"]:
                             if btn.signal(event.pos):
-                                print(f"Ячейка {cell['id']}: нажата кнопка типа эспрессо - {btn.espresso_type}")
-
                                 if btn.espresso_type == "back":
                                     # Возвращаемся на основной уровень
                                     cell["espresso_menu_level"] = 0
@@ -745,14 +734,10 @@ class BrewStation(Station):
                                     for portion_btn in cell["espresso_portion_buttons"]:
                                         portion_btn.visible = True
 
-                                    print(f"Ячейка {cell['id']}: выбран тип - {btn.espresso_type}")
-
                     # Уровень 2 эспрессо: выбор порции
                     elif cell["espresso_menu_level"] == 2:
                         for btn in cell["espresso_portion_buttons"]:
                             if btn.signal(event.pos):
-                                print(f"Ячейка {cell['id']}: нажата кнопка порции эспрессо")
-
                                 if hasattr(btn, 'is_back') and btn.is_back:
                                     # Возвращаемся к выбору типа
                                     cell["espresso_menu_level"] = 1
@@ -764,8 +749,6 @@ class BrewStation(Station):
                                     # Показываем кнопки типа
                                     for type_btn in cell["espresso_type_buttons"]:
                                         type_btn.visible = True
-
-                                    print(f"Ячейка {cell['id']}: возврат к выбору типа")
                                 else:
                                     # Сохраняем выбранную порцию
                                     cell["selected_espresso_portion"] = btn.portion
@@ -776,10 +759,6 @@ class BrewStation(Station):
                                     # Скрываем кнопки порций
                                     for portion_btn in cell["espresso_portion_buttons"]:
                                         portion_btn.visible = False
-
-                                    print(f"Ячейка {cell['id']}: выбрано {btn.portion} порций эспрессо")
-                                    print(f"  Тип: {cell['selected_espresso_type']}")
-                                    print(f"  Порций: {cell['selected_espresso_portion']}")
 
                     # Уровень 3 эспрессо: мини-игра (остановка ползунка)
                     elif cell["espresso_menu_level"] == 3:
@@ -793,20 +772,16 @@ class BrewStation(Station):
                             if zone_start <= stop_position <= zone_end:
                                 # Если в зеленой зоне - заполняем до конца зеленой зоны
                                 cell["roast_target_progress"] = zone_end
-                                print(f"Ячейка {cell['id']}: ✓ УСПЕХ! Ползунок в зеленой зоне ({stop_position:.1f}%)")
                             else:
                                 # Если вне зеленой зоны - заполняем до позиции ползунка
                                 cell["roast_target_progress"] = stop_position
-                                print(f"Ячейка {cell['id']}: ✗ ПРОМАХ! Ползунок вне зеленой зоны ({stop_position:.1f}%)")
 
                             cell["roast_slider_stopped"] = True
                             cell["roast_slider_stop_position"] = stop_position
-                            print(f"Целевой прогресс обжарки: {cell['roast_target_progress']:.1f}%")
 
                         # Кнопка начала обжарки (только если ползунок уже остановлен)
                         elif cell["espresso_start_button"].signal(event.pos) and cell.get("roast_slider_stopped", False):
                             # Начинаем обжарку
-                            print(f"Ячейка {cell['id']}: начата обжарка эспрессо")
                             cell["espresso_menu_level"] = 4
                             cell["is_roasting"] = True
                             cell["roast_progress"] = 0
@@ -849,7 +824,6 @@ class BrewStation(Station):
         # Если достигли цели
         if progress >= target_progress:
             quality = "отличное" if zone_start <= stop_position <= zone_end else "среднее"
-            print(f"Ячейка {cell['id']}: эспрессо готово! Качество: {quality}")
 
             if self.build_station:
                 self.build_station.add_ready_drink(
@@ -979,25 +953,16 @@ class BrewStation(Station):
         in_green_zone = zone_start <= progress <= zone_end
         if in_green_zone:
             quality = "perfect"
-            print(f"Ячейка {cell['id']}: ✓ ИДЕАЛЬНО! ({progress:.1f}%)")
         elif missed:
             quality = "missed"
-            print(f"Ячейка {cell['id']}: ✗ ПРОПУЩЕНО! ({progress:.1f}%)")
         else:
             quality = "early"
-            print(f"Ячейка {cell['id']}: ⚠ СЛИШКОМ РАНО! ({progress:.1f}%)")
 
         # Завершаем процесс, возвращаемся на уровень 0
         cell["milk_menu_level"] = 0
         cell["is_whisking"] = False
         if cell["stop_whisk_button"]:
             cell["stop_whisk_button"].visible = False
-
-        print(f"Ячейка {cell['id']}: Молоко готово! "
-              f"Тип: {cell['selected_milk_type']}, "
-              f"Температура: {cell['selected_milk_temp']}, "
-              f"Порций: {portions}, "
-              f"Качество взбивания: {quality}")
 
         # Передача напитка
         if self.build_station:

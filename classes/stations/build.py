@@ -108,16 +108,12 @@ class BuildStation(Station):
         drink_data = {
             "size": self.selected_size,
             "filled_percentage": self.final_glass["filled_percentage"],
-            "milk": {
-                "type": self.final_glass["milk_type"],
-                "portions": self.final_glass["milk_portions"],
-                "temperature": self.final_glass["milk_temp"]
-            } if self.final_glass["milk_portions"] > 0 else None,
-            "espresso": {
-                "type": self.final_glass["espresso_type"],
-                "portions": self.final_glass["espresso_portions"],
-                "quality": self.final_glass["espresso_quality"]
-            } if self.final_glass["espresso_portions"] > 0 else None,
+            "milk_portions": self.final_glass["milk_portions"],
+            "espresso_portions": self.final_glass["espresso_portions"],
+            "milk_type": self.final_glass["milk_type"],
+            "milk_temp": self.final_glass["milk_temp"],
+            "espresso_type": self.final_glass["espresso_type"],
+            "has_syrup": self.final_glass["has_syrup"],
             "syrup": self.final_glass["syrup_name"],
             "total_portions": self.final_glass["total_portions"]
         }
@@ -127,9 +123,8 @@ class BuildStation(Station):
         print("=" * 50)
         print("Напиток завершен и передан в OrderStation!")
         print(f"Размер: {drink_data['size']}")
-        print(f"Заполнение: {drink_data['filled_percentage']}%")
-        print(f"Молоко: {drink_data['milk']}")
-        print(f"Эспрессо: {drink_data['espresso']}")
+        print(f"Молоко: {drink_data['milk_type']} {drink_data['milk_portions']} порций, {drink_data['milk_temp']}")
+        print(f"Эспрессо: {drink_data['espresso_type']} {drink_data['espresso_portions']} порций")
         print(f"Сироп: {drink_data['syrup']}")
         print("=" * 50)
 
@@ -185,7 +180,7 @@ class BuildStation(Station):
         print("=" * 50)
         print(f"Добавлен напиток В BuildStation:")
         print(f"   Тип: {drink_type}")
-        print(f"    Порции: {portions}")
+        print(f"   Порции: {portions}")
         if milk_type:
             print(f"   Молоко: {milk_type}, Температура: {milk_temp}")
         if espresso_type:
@@ -196,13 +191,12 @@ class BuildStation(Station):
         drink_color = self.get_drink_color(drink)
 
         if drink_type == "milk":
-            total_percentage = (100 / 6) * portions
+            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "milk",
                 "name": f"Молоко {milk_type}" if milk_type else "Молоко",
                 "color": drink_color,
-                "percentage": total_percentage,
-                "portions": portions,
+                "portions": portions,  # сохраняем только порции
                 "drink_data": drink.copy(),
                 "pouring": False,
                 "pour_progress": 0,
@@ -210,12 +204,11 @@ class BuildStation(Station):
                 "milk_temp": milk_temp
             }
         elif drink_type == "espresso":
-            total_percentage = (100 / 6) * portions
+            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "espresso",
                 "name": f"Эспрессо {espresso_type}" if espresso_type else "Эспрессо",
                 "color": drink_color,
-                "percentage": total_percentage,
                 "portions": portions,
                 "drink_data": drink.copy(),
                 "pouring": False,
@@ -230,8 +223,6 @@ class BuildStation(Station):
             self.top_bar_items.insert(gap_index + 1, item)
         else:
             self.top_bar_items.append(item)
-
-        print(f"Добавлен в полосу: {item['name']}, {portions} порций, {total_percentage:.1f}%")
 
     def show_size_buttons(self):
         """ Показать кнопки размеров """
@@ -553,7 +544,6 @@ class BuildStation(Station):
         return (r, g, b)
 
     def complete_pouring(self, item):
-        """ Завершение наливания элемента в стакан """
         item["pouring"] = False
         item["pour_progress"] = 0
         if "pour_start_time" in item:
@@ -564,35 +554,33 @@ class BuildStation(Station):
             self.final_glass["has_syrup"] = True
             self.final_glass["syrup_name"] = item["name"]
             print(f"Добавлен сироп: {item['name']}")
-            print(f"Цвет стакана изменен")
 
         elif item["type"] in ["milk", "espresso"]:
-            # Проверяем можно ли добавить
             if self.can_add_to_glass(item):
-                # Обновляем проценты и количество порций
-                self.final_glass["filled_percentage"] += item["percentage"]
+                # Вычисляем процент заполнения для этого количества порций
+                max_portions = self.final_glass["max_portions"]
+                item_portions = item.get("portions", 1)
+                percentage = (item_portions / max_portions) * 100
+                self.final_glass["filled_percentage"] += percentage
 
-                # Обновляем счетчики порций
+                # Обновляем счётчики
                 if item["type"] == "milk":
-                    self.final_glass["milk_portions"] += item.get("portions", 1)
+                    self.final_glass["milk_portions"] += item_portions
                     self.final_glass["milk_type"] = item.get("milk_type")
                     self.final_glass["milk_temp"] = item.get("milk_temp")
                 else:
-                    self.final_glass["espresso_portions"] += item.get("portions", 1)
+                    self.final_glass["espresso_portions"] += item_portions
                     self.final_glass["espresso_type"] = item.get("espresso_type")
                     self.final_glass["espresso_quality"] = item.get("espresso_quality")
 
-                self.final_glass["total_portions"] += item.get("portions", 1)
+                self.final_glass["total_portions"] += item_portions
 
-                # Упрощенное смешивание цветов
+                # Смешивание цветов (оставляем как есть)
                 if self.final_glass["base_color"] is None:
                     self.final_glass["base_color"] = item["color"]
                 else:
-                    # Простое усреднение цветов
                     base_r, base_g, base_b = self.final_glass["base_color"]
                     item_r, item_g, item_b = item["color"]
-
-                    # Средний цвет
                     self.final_glass["base_color"] = (
                         (base_r + item_r) // 2,
                         (base_g + item_g) // 2,
@@ -600,34 +588,20 @@ class BuildStation(Station):
                     )
 
                 print(f"Добавлено: {item['name']}")
-                print(f"  Порций: {item.get('portions', 1)}")
-                print(f"  Заполнение: +{item['percentage']}%")
-                print(f"  Всего заполнено: {self.final_glass['filled_percentage']}%")
-                print(f"  Всего порций: {self.final_glass['total_portions']}/{self.final_glass['max_portions']}")
-                print(f"  Молоко: {self.final_glass['milk_portions']} порций")
-                print(f"  Эспрессо: {self.final_glass['espresso_portions']} порций")
+                print(f"Порций: {item_portions}")
             else:
                 print("Стакан переполнен!")
 
     def can_add_to_glass(self, item):
-        """ Проверить, можно ли добавить элемент в стакан """
+        """Проверить, можно ли добавить элемент в стакан (только по порциям)"""
         if item["type"] == "syrup":
-            return True  # Сироп всегда можно добавить
+            return True  # сироп всегда можно добавить
 
-        # Проверяем по количеству порций
         current_portions = self.final_glass["total_portions"]
         item_portions = item.get("portions", 1)
         max_portions = self.final_glass["max_portions"]
 
-        if current_portions + item_portions > max_portions:
-            print(f"Нельзя добавить: будет {current_portions + item_portions} порций, максимум {max_portions}")
-            return False
-
-        # Также проверяем по проценту (на всякий случай)
-        current_fill = self.final_glass["filled_percentage"]
-        item_fill = item["percentage"]
-
-        return current_fill + item_fill <= 100
+        return current_portions + item_portions <= max_portions
 
     def handle_final_stage_events(self, event, pos):
         """ Обработка событий на финальной стадии """
@@ -645,11 +619,8 @@ class BuildStation(Station):
             # Листание полосы по кругу
             if self.bar_prev_button.signal(pos):
                 self.current_bar_index = (self.current_bar_index - 1) % len(self.top_bar_items)
-                print(f"Листание назад. Текущий индекс: {self.current_bar_index}")
-
             elif self.bar_next_button.signal(pos):
                 self.current_bar_index = (self.current_bar_index + 1) % len(self.top_bar_items)
-                print(f"Листание вперед. Текущий индекс: {self.current_bar_index}")
 
             # Проверяем клик по элементам полосы
             bar_y = 180
@@ -676,18 +647,15 @@ class BuildStation(Station):
                     if not item.get("pouring", False):
                         # Для напитков проверяем заполнение
                         if item["type"] in ["milk", "espresso"]:
-                            if self.final_glass["filled_percentage"] + item["percentage"] <= 100:
+                            if self.can_add_to_glass(item):
                                 item["pouring"] = True
                                 item["pour_start_time"] = py.time.get_ticks()
-                                print(f"Начато наливание: {item['name']}")
                             else:
                                 print("Стакан переполнен!")
                         # Для сиропов всегда можно добавить
                         elif item["type"] == "syrup":
                             item["pouring"] = True
                             item["pour_start_time"] = py.time.get_ticks()
-                            print(f"Начато добавление сиропа: {item['name']}")
-
                     break
 
     def reset_all(self):
@@ -721,8 +689,6 @@ class BuildStation(Station):
             item["pour_progress"] = 0
             if "pour_start_time" in item:
                 del item["pour_start_time"]
-
-        print("Сброшено. Можно собирать новый напиток.")
 
     def get_drink_at_position(self, pos):
         """ Получить напиток по позиции мыши """
