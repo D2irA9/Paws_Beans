@@ -55,10 +55,8 @@ class OrderStation(Station):
         if not self.nps or self.nps.is_moving:
             return
 
-        # Если NPC должен сесть после прибытия (например, после пути для питья)
         if self.nps.pos == (420, 220) and self.nps.current_animation != 'sit_left':
             self.nps.sit_down('sit_left')
-            # После того как сел, запускаем таймер ухода (как в update_nps_state)
             self.nps_sit_timer = py.time.get_ticks()
             self.nps_is_leaving = False
             print("NPC сел пить напиток")
@@ -68,12 +66,7 @@ class OrderStation(Station):
         self.current_nps_info = random.choice(self.nps_data)
 
         # Создаем персонажа
-        self.nps = Character(
-            3,
-            (240, 0),
-            self.current_nps_info['sprite'],
-            [(240, 140), (530, 140), (530, 120)]
-        )
+        self.nps = Character(3,  (240, 0), self.current_nps_info['sprite'],  [(240, 140), (530, 140), (530, 120)])
         self.nps_is_leaving = False
         self.nps_sit_timer = None
 
@@ -363,31 +356,24 @@ class OrderStation(Station):
                     # Проверяем соответствие заказа
                     order_success, result_score, match_percentage, total_matches, total_checks = self.compare_with_order(self.completed_drink)
 
+                    # Сохраняем в базу данных
+                    if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
+                        print("Результат сохранен в базу данных")
+                    else:
+                        print("Результат НЕ сохранен в базу")
+
                     if order_success:
                         print("ЗАКАЗ ВЫПОЛНЕН УСПЕШНО!")
-
-                        # Сохраняем в базу данных
-                        if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
-                            print("Результат сохранен в базу данных")
-                        else:
-                            print("Результат НЕ сохранен в базу")
-
-                        # nps идет пить напиток
-                        self.nps.set_path([(530, 120), (530, 140), (420, 140), (420, 220)])
-                        self.nps_is_leaving = False
-                        self.nps_sit_timer = None
-                        t_order.order_visible = False
-                        self.draw_drink = True
-                        self.completed_drink = None
-
-                        # Генерируем новый заказ
-                        t_order.generate_new_order()
-
                     else:
                         print("ЗАКАЗ НЕ ВЫПОЛНЕН! Попробуйте еще раз.")
 
-                        # Сохраняем в базу данных
-                        if self.save_order_result(self.completed_drink, result_score, match_percentage, total_matches, total_checks):
-                            print("Результат сохранен в базу данных")
-                        else:
-                            print("Результат НЕ сохранен в базу")
+                    # nps идет пить напиток
+                    self.nps.set_path([(530, 120), (530, 140), (420, 140), (420, 220)])
+                    self.nps_is_leaving = False
+                    self.nps_sit_timer = None
+                    t_order.order_visible = False
+                    self.draw_drink = True
+                    self.completed_drink = None
+
+                    # Генерируем новый заказ
+                    t_order.generate_new_order()

@@ -98,7 +98,6 @@ class BuildStation(Station):
 
         self.complete_button = Button(150, 40, GREEN, (525, 600))
         self.complete_button.visible = False
-        self.complete_button.text = "ГОТОВО"
 
     def complete_drink(self):
         if not self.order_station:
@@ -139,7 +138,7 @@ class BuildStation(Station):
         ]
 
         # Промежуток
-        gap = {"type": "empty", "name": "промежуток", "color": (50, 50, 50), "is_gap": True}
+        gap = {"type": "empty", "name": "-", "color": (50, 50, 50), "is_gap": True}
 
         # Начальная полоса: сиропы + промежуток
         self.top_bar_items = syrups + [gap]
@@ -191,12 +190,11 @@ class BuildStation(Station):
         drink_color = self.get_drink_color(drink)
 
         if drink_type == "milk":
-            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "milk",
                 "name": f"Молоко {milk_type}" if milk_type else "Молоко",
                 "color": drink_color,
-                "portions": portions,  # сохраняем только порции
+                "portions": portions,
                 "drink_data": drink.copy(),
                 "pouring": False,
                 "pour_progress": 0,
@@ -204,7 +202,6 @@ class BuildStation(Station):
                 "milk_temp": milk_temp
             }
         elif drink_type == "espresso":
-            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "espresso",
                 "name": f"Эспрессо {espresso_type}" if espresso_type else "Эспрессо",

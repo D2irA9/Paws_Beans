@@ -1,6 +1,7 @@
 # # # Глобальные переменные
 import pygame as py
 from classes.node import Label
+
 # # # Переменные
 font = Label('assets/font/PixelizerBold.ttf')
 
