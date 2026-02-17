@@ -101,6 +101,7 @@ class BuildStation(Station):
         self.complete_button.text = "ГОТОВО"
 
     def complete_drink(self):
+        """ Передача напитка в станцию Order """
         if not self.order_station:
             print("ОШИБКА: OrderStation не подключена к BuildStation!")
             return
@@ -109,6 +110,8 @@ class BuildStation(Station):
             "size": self.selected_size,
             "filled_percentage": self.final_glass["filled_percentage"],
             "milk_portions": self.final_glass["milk_portions"],
+            "base_color": self.final_glass["base_color"],
+            "syrup_color": self.final_glass["syrup_color"],
             "espresso_portions": self.final_glass["espresso_portions"],
             "milk_type": self.final_glass["milk_type"],
             "milk_temp": self.final_glass["milk_temp"],

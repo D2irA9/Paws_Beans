@@ -74,8 +74,12 @@ class OrderStation(Station):
         """ Добавление готового напитка """
         self.completed_drink = drink_data.copy()
         print(f"Получен напиток:")
-        print(f"    Размер: {drink_data.get('size')}")
-        print(f"    Заполнение: {drink_data.get('filled_percentage')}%")
+        print(f"  Размер: {drink_data.get('size')}")
+        print(f"  Заполнение: {drink_data.get('filled_percentage')}%")
+        print(f"  base_color: {drink_data.get('base_color')}")
+        print(f"  syrup_color: {drink_data.get('syrup_color')}")
+        print(f"  has_syrup: {drink_data.get('has_syrup')}")
+        print(f"  filled_percentage: {drink_data.get('filled_percentage')}")
 
     def compare_with_order(self, drink_data):
         """ Сравнить приготовленный напиток с текущим заказом """
