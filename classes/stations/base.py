@@ -1,5 +1,5 @@
 class Station():
-    """Абстрактная станция: заказы, приготовление, сборка."""
+    """ Базовый класс """
     def __init__(self, name, bg_color, button_color):
         self.name = name
         self.bg_color = bg_color
