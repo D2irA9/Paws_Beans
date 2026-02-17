@@ -1,6 +1,4 @@
-from abc import ABC, abstractmethod
-
-class Station(ABC):
+class Station():
     """Абстрактная станция: заказы, приготовление, сборка."""
     def __init__(self, name, bg_color, button_color):
         self.name = name
@@ -9,11 +7,9 @@ class Station(ABC):
         self.is_active = False
         self.buttons = []
 
-    @abstractmethod
     def draw(self, screen):
         pass
 
-    @abstractmethod
     def events(self, events):
         pass
 
