@@ -138,7 +138,7 @@ class BuildStation(Station):
         ]
 
         # Промежуток
-        gap = {"type": "empty", "name": "-", "color": (50, 50, 50), "is_gap": True}
+        gap = {"type": "empty", "name": "промежуток", "color": (50, 50, 50), "is_gap": True}
 
         # Начальная полоса: сиропы + промежуток
         self.top_bar_items = syrups + [gap]
@@ -377,7 +377,7 @@ class BuildStation(Station):
                 py.draw.rect(screen, (30, 30, 40), (x, y, item_width, item_height), 2)
                 # Текст "промежуток"
                 font = py.font.Font(None, 18)
-                text = font.render("промежуток", True, (150, 150, 150))
+                text = font.render("__", True, (150, 150, 150))
                 screen.blit(text, (x + (item_width - text.get_width()) // 2, y + 25))
             else:
                 # Рисуем элемент полосы
