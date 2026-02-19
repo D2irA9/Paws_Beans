@@ -2,6 +2,7 @@ import pygame as py
 from colors import *
 from .base import Station
 from ..node import CircleButton, Button
+from globals import font
 
 class BuildStation(Station):
     """ Станция сборки """
@@ -382,8 +383,7 @@ class BuildStation(Station):
                 py.draw.rect(screen, (50, 50, 50), (x, y, item_width, item_height))
                 py.draw.rect(screen, (30, 30, 40), (x, y, item_width, item_height), 2)
                 # Текст "промежуток"
-                font = py.font.Font(None, 18)
-                text = font.render("промежуток", True, (150, 150, 150))
+                text = font.text_ret(18, "промежуток", (150, 150, 150))
                 screen.blit(text, (x + (item_width - text.get_width()) // 2, y + 25))
             else:
                 # Рисуем элемент полосы
@@ -401,17 +401,15 @@ class BuildStation(Station):
         py.draw.rect(screen, border_color, (x, y, width, height), border_width)
 
         # Название
-        font = py.font.Font(None, 20)
         name = item["name"]
         # Обрезаем слишком длинные названия
         if len(name) > 12:
             name = name[:10] + ".."
-        text = font.render(name, True, (255, 255, 255))
+        text = font.text_ret(20, name, (255, 255, 255))
         screen.blit(text, (x + (width - text.get_width()) // 2, y + 10))
 
         # Тип элемента
-        type_font = py.font.Font(None, 16)
-        type_text = type_font.render(item["type"], True, (200, 200, 200))
+        type_text = font.text_ret(16, item["type"], (200, 200, 200))
         screen.blit(type_text, (x + (width - type_text.get_width()) // 2, y + 30))
 
         # Индикатор наливания
@@ -492,22 +490,21 @@ class BuildStation(Station):
         py.draw.rect(screen, (210, 210, 210), (stem_x, stem_y, stem_width, stem_height))
 
         # Информация о порциях
-        info_font = py.font.Font(None, 20)
 
         # Общее количество порций
         total_text = f"Порций: {self.final_glass['total_portions']}/{max_portions}"
-        total_surface = info_font.render(total_text, True, (255, 255, 255))
+        total_surface = font.text_ret(20, total_text, (255, 255, 255))
         screen.blit(total_surface, (x, stem_y + stem_height + 5))
 
         # Детализация по типам
         if self.final_glass['milk_portions'] > 0:
             milk_text = f"Молоко: {self.final_glass['milk_portions']}"
-            milk_surface = info_font.render(milk_text, True, (200, 200, 255))
+            milk_surface = font.text_ret(20, milk_text, (200, 200, 255))
             screen.blit(milk_surface, (x, stem_y + stem_height + 25))
 
         if self.final_glass['espresso_portions'] > 0:
             espresso_text = f"Эспрессо: {self.final_glass['espresso_portions']}"
-            espresso_surface = info_font.render(espresso_text, True, (255, 200, 200))
+            espresso_surface = font.text_ret(20, espresso_text, (255, 200, 200))
             screen.blit(espresso_surface, (x, stem_y + stem_height + 45))
 
     def update_pouring(self):

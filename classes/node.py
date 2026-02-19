@@ -6,9 +6,11 @@ class Label:
         self.font_path = font_path
 
     def text_ret(self, size, text, color, antialias=True):
-        """ Создание переменной текста """  
+        """ Создание переменной текста """
         label = py.font.Font(self.font_path, size)
         return label.render(text, antialias, color)
+
+font = Label('assets/font/PixelizerBold.ttf')
 
 class Button:
     """ Кнопки """
@@ -55,7 +57,6 @@ class CircleButton:
         self.border_width = 3
         diameter = radius * 2
         self.image = py.Surface((diameter, diameter), py.SRCALPHA)
-        self.font = py.font.Font(None, font_size)
 
         self.redraw()
         self.rect = self.image.get_rect(center=pos)
@@ -74,7 +75,7 @@ class CircleButton:
 
         # Если есть текст
         if self.text:
-            text_surface = self.font.render(self.text, True, self.text_color)
+            text_surface = font.text_ret(self.font_size, self.text, self.text_color)
 
             # Центрируем текст
             text_rect = text_surface.get_rect(center=(self.radius, self.radius))
@@ -87,8 +88,7 @@ class CircleButton:
             if text_width > max_dimension or text_height > max_dimension:
                 scale = min(max_dimension / text_width, max_dimension / text_height)
                 new_font_size = max(12, int(self.font_size * scale * 0.8))
-                self.font = py.font.Font(None, new_font_size)
-                text_surface = self.font.render(self.text, True, self.text_color)
+                text_surface = font.text_ret(new_font_size, self.text, self.text_color)
                 text_rect = text_surface.get_rect(center=(self.radius, self.radius))
 
             self.image.blit(text_surface, text_rect)
@@ -111,7 +111,6 @@ class CircleButton:
     def set_font_size(self, size):
         """ Изменить размер шрифта """
         self.font_size = size
-        self.font = py.font.Font(None, size)
         self.redraw()
 
     def draw(self, screen):

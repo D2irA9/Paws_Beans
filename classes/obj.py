@@ -1,6 +1,7 @@
 import random
 import pygame as py
 from colors import *
+from globals import *
 
 class TicketsOrder:
     """ Класс заказов """
@@ -14,8 +15,7 @@ class TicketsOrder:
         cup = random.choice(list(CUP_CAPACITY.keys()))
         capacity = CUP_CAPACITY[cup]
 
-        max_espresso = min(3, capacity)
-        esp_qty = random.randint(1, max_espresso)
+        esp_qty = random.randint(1, 3)
 
         milk_qty = capacity - esp_qty
 
@@ -96,8 +96,7 @@ class TicketsOrder:
         syrup_color = SYRUP_COLORS.get(self.current_order['syrup'], (200, 200, 200))
         py.draw.rect(screen, syrup_color, (x + 2, y + 2, width - 4, 36))
 
-        font = py.font.Font(None, 28)
-        text = font.render(f"{self.current_order['syrup']}", True, (0, 0, 0))
+        text = font.text_ret(28, f"{self.current_order['syrup']}", (0, 0, 0))
         text_rect = text.get_rect(center=(x + width // 2, y + 20))
         screen.blit(text, text_rect)
 
@@ -121,20 +120,19 @@ class TicketsOrder:
         py.draw.line(screen, CONTOUR, (x + milk_width, y), (x + milk_width, y + height), 2)
 
         # Текст для молока
-        milk_font = py.font.Font(None, 24)
-        milk_type_text = milk_font.render(self.current_order['milk']['type'], True, (0, 0, 0))
-        milk_qty_text = milk_font.render(f"x{self.current_order['milk']['portions']}", True, (0, 0, 0))
+        milk_type_text = font.text_ret(24, self.current_order['milk']['type'], (0, 0, 0))
+        milk_qty_text = font.text_ret(24, f"x{self.current_order['milk']['portions']}", (0, 0, 0))
         screen.blit(milk_type_text, (x + 10, y + 10))
         screen.blit(milk_qty_text, (x + 10, y + 40))
 
         # Температура молока
         temp_symbol = TEMPERATURE_SYMBOLS.get(self.current_order['milk']['temperature'], '?')
-        temp_text = milk_font.render(f"{temp_symbol} {self.current_order['milk']['temperature']}", True, BLACK)
+        temp_text = font.text_ret(24, f"{temp_symbol} {self.current_order['milk']['temperature']}", BLACK)
         screen.blit(temp_text, (x + 10, y + 70))
 
         # Текст для эспрессо
-        espresso_type_text = milk_font.render(self.current_order['espresso']['type'], True, (255, 255, 255))
-        espresso_qty_text = milk_font.render(f"x{self.current_order['espresso']['portions']}", True, (255, 255, 255))
+        espresso_type_text = font.text_ret(24, self.current_order['espresso']['type'], (255, 255, 255))
+        espresso_qty_text = font.text_ret(24, f"x{self.current_order['espresso']['portions']}", (255, 255, 255))
         screen.blit(espresso_type_text, (espresso_x + 10, y + 10))
         screen.blit(espresso_qty_text, (espresso_x + 10, y + 40))
 
@@ -142,14 +140,13 @@ class TicketsOrder:
         """ Отрисовка секции стакана """
         py.draw.rect(screen, (240, 240, 240), (x + 2, y + 2, width - 4, height - 4))
 
-        font = py.font.Font(None, 48)
         cup_color = {
             'S': (0, 128, 0),
             'M': (255, 165, 0),
             'L': (255, 0, 0)
         }.get(self.current_order['cup'], (0, 0, 0))
 
-        cup_text = font.render(self.current_order['cup'], True, cup_color)
+        cup_text = font.text_ret(40, self.current_order['cup'], cup_color)
         text_rect = cup_text.get_rect(center=(x + width // 2, y + height // 2))
         screen.blit(cup_text, text_rect)
 

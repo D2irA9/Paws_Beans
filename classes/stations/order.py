@@ -62,7 +62,7 @@ class OrderStation(Station):
             print("NPC сел пить напиток")
 
     def spawn_nps(self):
-        """ Случайного nps """
+        """ Спавн случайного nps """
         self.current_nps_info = random.choice(self.nps_data)
 
         # Создаем персонажа
@@ -86,6 +86,7 @@ class OrderStation(Station):
         if not self.current_order:
             print("Нет активного заказа для сравнения")
             return 0, None
+
         # 1. Сравнение размера стакана
         order_size = self.current_order['cup']
         drink_size = drink_data.get('size', 'M')
@@ -271,13 +272,10 @@ class OrderStation(Station):
         stem_y = drink_y + drink_height
         py.draw.rect(screen, (210, 210, 210), (stem_x, stem_y, stem_width, stem_height))
 
-        # Информация о напитке
-        info_font = py.font.Font(None, 18)
-
         # Размер
         size = self.completed_drink.get("size", "M")
         size_text = f"Размер: {size}"
-        size_surface = info_font.render(size_text, True, (200, 200, 255))
+        size_surface = font.text_ret(18, size_text, (200, 200, 255))
         screen.blit(size_surface, (drink_x, stem_y + stem_height + 5))
 
         # Портции
@@ -285,7 +283,7 @@ class OrderStation(Station):
         espresso_portions = self.completed_drink.get("espresso_portions", 0)
         if milk_portions > 0 or espresso_portions > 0:
             portions_text = f"М: {milk_portions} Э: {espresso_portions}"
-            portions_surface = info_font.render(portions_text, True, (255, 200, 200))
+            portions_surface = font.text_ret(18, portions_text, (255, 200, 200))
             screen.blit(portions_surface, (drink_x, stem_y + stem_height + 25))
 
     def update_nps_state(self):

@@ -1,8 +1,6 @@
 # # # Глобальные переменные
 import pygame as py
-from classes.node import Label
-# # # Переменные
-font = Label('assets/font/PixelizerBold.ttf')
+from classes.node import font
 
 py.init()
 screen = py.display.set_mode((1200, 720))

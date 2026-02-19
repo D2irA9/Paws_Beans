@@ -4,7 +4,6 @@ from classes.db import DB
 from globals import *
 from game import game
 
-# # # Настройки
 clock = py.time.Clock()
 fps = 30
 
@@ -44,7 +43,7 @@ def save_session(user_id, username):
         }
         with open(SESSION_FILE, 'w', encoding='utf-8') as f:
             json.dump(session_data, f, indent=4)
-        # Обновляем глобальные переменные
+
         globals.current_user_id = user_id
         globals.current_username = username
     except Exception as e:
@@ -120,6 +119,7 @@ def screen_registration():
 
             if event.type == py.KEYDOWN:
                 if event.key == py.K_ESCAPE:
+                    print("---")
                     return None
 
                 if active:
@@ -142,7 +142,7 @@ def screen_registration():
                             py.time.wait(1500)
                             running = False
                         else:
-                            message = "Ошибка регистрации! Имя занято?"
+                            message = "Ошибка регистрации!"
                             message_color = RED
 
                     elif event.key == py.K_BACKSPACE:
@@ -166,8 +166,8 @@ def screen_registration():
         screen.blit(instr, instr_rect)
 
         # Поле ввода
-        py.draw.rect(screen, color, input_box, 2)
-        text_surface = font_reg.render(input_text, True, WHITE)
+        py.draw.rect(screen, color, input_box, 3)
+        text_surface = font.text_ret(size=24, text=input_text, color=WHITE, antialias=True)
         screen.blit(text_surface, (input_box.x + 5, input_box.y + 10))
 
         # Подсказка
