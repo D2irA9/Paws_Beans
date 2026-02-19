@@ -195,12 +195,11 @@ class BuildStation(Station):
         drink_color = self.get_drink_color(drink)
 
         if drink_type == "milk":
-            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "milk",
                 "name": f"Молоко {milk_type}" if milk_type else "Молоко",
                 "color": drink_color,
-                "portions": portions,  # сохраняем только порции
+                "portions": portions,
                 "drink_data": drink.copy(),
                 "pouring": False,
                 "pour_progress": 0,
@@ -208,7 +207,6 @@ class BuildStation(Station):
                 "milk_temp": milk_temp
             }
         elif drink_type == "espresso":
-            # total_percentage = (100 / 6) * portions
             item = {
                 "type": "espresso",
                 "name": f"Эспрессо {espresso_type}" if espresso_type else "Эспрессо",
@@ -544,6 +542,7 @@ class BuildStation(Station):
         return (r, g, b)
 
     def complete_pouring(self, item):
+        """Завершить добавление ингредиента в стакан: обновить заполнение, цвет и характеристики напитка"""
         item["pouring"] = False
         item["pour_progress"] = 0
         if "pour_start_time" in item:
@@ -689,6 +688,16 @@ class BuildStation(Station):
             item["pour_progress"] = 0
             if "pour_start_time" in item:
                 del item["pour_start_time"]
+
+            # Удаляем все ингредиенты (молоко и эспрессо)
+            self.top_bar_items = [item for item in self.top_bar_items if item["type"] in ["syrup", "empty"]]
+
+            # Очищаем список готовых напитков
+            self.ready_drinks.clear()
+
+            # Сбрасываем индексы пагинации
+            self.current_start_index = 0
+            self.current_bar_index = 0
 
     def get_drink_at_position(self, pos):
         """ Получить напиток по позиции мыши """

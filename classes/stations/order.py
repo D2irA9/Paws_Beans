@@ -168,6 +168,7 @@ class OrderStation(Station):
         return match_percentage >= 60, result_score, match_percentage, total_matches, total_checks
 
     def save_order_result(self, drink_data, result_score, match_percentage, total_matches, total_checks):
+        """Сохраняем результат"""
         if not db:
             print("База данных не подключена")
             return False

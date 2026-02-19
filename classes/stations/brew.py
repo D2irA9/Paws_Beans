@@ -49,7 +49,7 @@ class BrewStation(Station):
                 "milk_level2_buttons": [],
                 "espresso_type_buttons": [],
                 "espresso_portion_buttons": [],
-                "espresso_stop_button": Button(150, 40, BLUE, (x + 75, y + 450)),
+                "espresso_stop_button": Button(150, 40, BLUE, (x + 75, y + 400)),
                 "espresso_start_button": Button(150, 40, GREEN, (x + 75, y + 400)),
 
                 # Кнопка наливки
@@ -121,13 +121,13 @@ class BrewStation(Station):
 
             # Кнопка наливки молока
             pour_button_x = x + 75
-            pour_button_y = y + 450
+            pour_button_y = y + 400
             cell["pour_button"] = Button(150, 40, BLUE, (pour_button_x, pour_button_y))
             cell["pour_button"].visible = False
 
             # Кнопка остановки взбивания
             stop_button_x = x + 75
-            stop_button_y = y + 450
+            stop_button_y = y + 400
             cell["stop_whisk_button"] = Button(150, 40, RED, (stop_button_x, stop_button_y))
             cell["stop_whisk_button"].visible = False
 
@@ -291,7 +291,7 @@ class BrewStation(Station):
         self.draw_whisk_timer(screen, cell)
 
         # Темный прямоугольник для стакана
-        dark_rect_y = y + 80
+        dark_rect_y = y + 50
         dark_rect_height = 300
         darker_orange = (140, 60, 0)
         py.draw.rect(screen, darker_orange, (x + 20, dark_rect_y, 260, dark_rect_height))
@@ -380,7 +380,7 @@ class BrewStation(Station):
         self.draw_mini_game(screen, cell)
 
         # Темный прямоугольник для стакана
-        dark_rect_y = y + 80
+        dark_rect_y = y + 50
         dark_rect_height = 300
         darker_orange = (140, 60, 0)
         py.draw.rect(screen, darker_orange, (x + 20, dark_rect_y, 260, dark_rect_height))
@@ -438,7 +438,7 @@ class BrewStation(Station):
         # Таймер обжарки
         self.draw_roast_timer(screen, cell)
 
-        dark_rect_y = y + 80
+        dark_rect_y = y + 50
         dark_rect_height = 300
         darker_orange = (140, 60, 0)
         py.draw.rect(screen, darker_orange, (x + 20, dark_rect_y, 260, dark_rect_height))

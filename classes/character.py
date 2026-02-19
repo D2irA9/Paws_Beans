@@ -48,6 +48,7 @@ class Character(py.sprite.Sprite):
         return animations
 
     def _load_frames(self, start_y: int, start_x: int, count: int) -> List[py.Surface]:
+        """Загрузка фреймов"""
         frames = []
         for i in range(count):
             x = start_x + i * self.SPRITE_WIDTH
@@ -69,6 +70,7 @@ class Character(py.sprite.Sprite):
             self.target_pos = None
 
     def update(self):
+        """Обновление анимации и движения"""
         self._update_animation()
         if self.is_moving and self.target_pos:
             self._update_movement()

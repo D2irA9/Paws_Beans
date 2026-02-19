@@ -50,7 +50,6 @@ class TicketsOrder:
             'syrup': syrup
         }
 
-        # Улучшенный вывод
         print("=" * 50)
         print(f"Сгенерирован заказ: размер {cup}, емкость {capacity}")
         print(f"  Эспрессо: {esp_qty} порций, тип: {espresso_type}")
