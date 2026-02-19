@@ -2,7 +2,7 @@ import pygame as py
 
 class Label:
     """ Текст """
-    def __init__(self, font_path):
+    def __init__(self, font_path = 'assets/font/PixelizerBold.ttf'):
         self.font_path = font_path
 
     def text_ret(self, size, text, color, antialias=True):
@@ -10,7 +10,7 @@ class Label:
         label = py.font.Font(self.font_path, size)
         return label.render(text, antialias, color)
 
-font = Label('assets/font/PixelizerBold.ttf')
+font = Label()
 
 class Button:
     """ Кнопки """

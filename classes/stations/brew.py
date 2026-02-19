@@ -29,12 +29,6 @@ class BrewStation(Station):
             "back": RED,
             "DECAF_ROAST": DECAF_ROAST,
         }
-        # Цвета для кнопок порций эспрессо
-        self.portion_colors = {
-            1: (139, 69, 19),
-            2: (160, 82, 45),
-            3: (205, 133, 63),
-        }
 
         for i, (x, y) in enumerate(self.cells_pos):
             cell = {
@@ -161,7 +155,7 @@ class BrewStation(Station):
             for j, (btn_x, btn_y) in enumerate(espresso_portion_positions):
                 if j < 3:
                     portion = j + 1
-                    btn = CircleButton(25, self.portion_colors[portion], (btn_x, btn_y), text=str(portion))
+                    btn = CircleButton(25, PORTION_COLORS[portion], (btn_x, btn_y), text=str(portion))
                     btn.portion = portion
                     btn.is_back = False
                     btn.visible = False

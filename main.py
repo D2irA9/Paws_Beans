@@ -95,9 +95,6 @@ def screen_registration():
     color_active = py.Color('dodgerblue2')
     color = color_inactive
 
-    # Шрифт
-    font_reg = py.font.Font(None, 32)
-
     # Сообщение об ошибке/успехе
     message = ''
     message_color = WHITE

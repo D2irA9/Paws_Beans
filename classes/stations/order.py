@@ -1,4 +1,4 @@
-import pygame as py, globals,random
+import globals, random
 from colors import *
 from .base import Station
 from ..db import db
