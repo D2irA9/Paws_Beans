@@ -228,7 +228,7 @@ class BrewStation(Station):
         py.draw.rect(screen, ORANGE1, (x, y, 300, 500))
         py.draw.rect(screen, CONTOUR, (x, y, 300, 500), 3)
 
-        # Темный прямоугольник для стакана
+        # Прямоугольник для стакана
         dark_rect_y = y + 50
         dark_rect_height = 300
         darker_orange = (140, 60, 0)

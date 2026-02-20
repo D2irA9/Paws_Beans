@@ -361,10 +361,6 @@ class BuildStation(Station):
         self.bar_prev_button.draw(screen)
         self.bar_next_button.draw(screen)
 
-        # Кнопки всегда активные
-        self.bar_prev_button.change_color((100, 100, 150))
-        self.bar_next_button.change_color((100, 100, 150))
-
         # Рисуем видимые элементы полосы
         visible_items = self.get_visible_bar_items()
         item_width = 120
@@ -375,17 +371,7 @@ class BuildStation(Station):
         for i, item in enumerate(visible_items):
             x = start_x + i * (item_width + item_spacing)
             y = bar_y + (bar_height - item_height) // 2
-
-            # Если это промежуток - рисуем пустой прямоугольник
-            if item.get("is_gap", False):
-                py.draw.rect(screen, (50, 50, 50), (x, y, item_width, item_height))
-                py.draw.rect(screen, (30, 30, 40), (x, y, item_width, item_height), 2)
-                # Текст "промежуток"
-                text = font.text_ret(18, "промежуток", (150, 150, 150))
-                screen.blit(text, (x + (item_width - text.get_width()) // 2, y + 25))
-            else:
-                # Рисуем элемент полосы
-                self.draw_bar_item(screen, item, x, y, item_width, item_height)
+            self.draw_bar_item(screen, item, x, y, item_width, item_height)
 
     def draw_bar_item(self, screen, item, x, y, width, height):
         """ Отрисовка элемента в полосе """
