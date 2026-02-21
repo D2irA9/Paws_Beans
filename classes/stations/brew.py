@@ -29,6 +29,10 @@ class BrewStation(Station):
             "back": RED,
             "DECAF_ROAST": DECAF_ROAST,
         }
+        self.buttons ={
+            "MILK": {},
+            "ESPRESSO": {}
+        }
 
         for i, (x, y) in enumerate(self.cells_pos):
             cell = {

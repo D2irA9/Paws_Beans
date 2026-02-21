@@ -33,7 +33,12 @@ class OrderStation(Station):
                 'sprite': 'assets/sprites/characters/Bob_16x16.png',
                 'db_name': 'Bob',
                 'display_name': 'Bob'
-            }
+            },
+            {
+                'sprite': 'assets/sprites/characters/Adam_16x16.png',
+                'db_name': 'Adam',
+                'display_name': 'Adam'
+            },
         ]
 
         # NPS
